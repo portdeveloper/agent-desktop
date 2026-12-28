@@ -274,6 +274,21 @@ fn headed_brings_the_named_window_forward_instead_of_refusing() {
 }
 
 #[test]
+fn allow_focus_brings_the_named_window_forward_without_headed() {
+    let adapter = with_active("w-42", 42);
+    let context = CommandContext::default()
+        .with_interaction_policy(crate::InteractionPolicy::focus_fallback());
+
+    press_with(None, Some("w-42-prefs"), &adapter, &context).unwrap();
+
+    assert_eq!(
+        adapter.focused_window.lock().unwrap().as_deref(),
+        Some("w-42-prefs")
+    );
+    assert_eq!(*adapter.pressed_pid.lock().unwrap(), Some(42));
+}
+
+#[test]
 fn a_focused_window_of_another_process_is_refused_without_delivery() {
     let adapter = with_active("w-41", 41);
 

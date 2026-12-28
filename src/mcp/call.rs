@@ -10,7 +10,7 @@ use super::catalog::{Output, Tool};
 
 const CANCELLED: &str = "Cancelled";
 
-/// Observation-only calls use strict headless policy even when the server was started with `--headed`.
+/// Observation-only calls use strict headless policy even when the server was started with `--allow-focus` or `--headed`.
 /// Keep every other global, including the bound session, unchanged.
 pub(super) fn interaction_globals(
     mut globals: Vec<String>,
@@ -19,7 +19,7 @@ pub(super) fn interaction_globals(
     name: &str,
 ) -> Vec<String> {
     if read_only || (compact && name == super::compact::OBSERVE_TOOL) {
-        globals.retain(|arg| arg != "--headed");
+        globals.retain(|arg| arg != "--headed" && arg != "--allow-focus");
     }
     globals
 }
@@ -82,9 +82,14 @@ fn tool_result(tool: &Tool, stdout: &[u8], stderr: &[u8], status: &str, succeede
 /// Builds the child command that runs `tool`. Server globals precede an ordinary tool. `sandbox exec` gets
 /// none: they describe this host, and the guest command carries its own flags after `--`.
 fn child_command(exe: &Path, tool: &Tool, argv: Vec<String>, globals: &[String]) -> Command {
-    let globals = match tool.path == ["sandbox", "exec"] {
-        true => &[],
-        false => globals,
+    let per_call_headed = argv.iter().any(|arg| arg == "--headed");
+    let globals: Vec<&str> = match tool.path == ["sandbox", "exec"] {
+        true => Vec::new(),
+        false => globals
+            .iter()
+            .map(String::as_str)
+            .filter(|arg| !(per_call_headed && *arg == "--allow-focus"))
+            .collect(),
     };
     let mut command = Command::new(exe);
     command

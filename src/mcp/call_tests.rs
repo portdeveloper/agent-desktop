@@ -170,3 +170,46 @@ fn compact_actions_and_batches_keep_headed_and_other_globals() {
         );
     }
 }
+
+#[test]
+fn observation_only_calls_strip_allow_focus_and_per_call_headed_drops_allow_focus() {
+    let stripped_ro = interaction_globals(
+        vec!["--allow-focus".into(), "--session=abc".into()],
+        true,
+        false,
+        "desktop_snapshot",
+    );
+    assert_eq!(stripped_ro, ["--session=abc"]);
+
+    let stripped_compact = interaction_globals(
+        vec!["--allow-focus".into(), "--session=abc".into()],
+        false,
+        true,
+        "desktop_observe",
+    );
+    assert_eq!(stripped_compact, ["--session=abc"]);
+
+    let kept_act = interaction_globals(
+        vec!["--allow-focus".into(), "--session=abc".into()],
+        false,
+        true,
+        "desktop_act",
+    );
+    assert_eq!(kept_act, ["--allow-focus", "--session=abc"]);
+
+    let hover = super::super::catalog::admitted(super::super::catalog::Admission {
+        allow_focus: true,
+        headed: super::super::catalog::HeadedMode::PerCall,
+        ..Default::default()
+    })
+    .into_iter()
+    .find(|tool| tool.name == "desktop_hover")
+    .expect("hover served");
+    let args = child_args(
+        &hover,
+        json!({ "xy": "5,5", "headed": true }),
+        &["--allow-focus", "--session=abc"],
+    );
+    assert!(!args.iter().any(|arg| arg == "--allow-focus"), "{args:?}");
+    assert!(args.iter().any(|arg| arg == "--headed"), "{args:?}");
+}
