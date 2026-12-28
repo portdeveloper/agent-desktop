@@ -41,7 +41,9 @@ pub(crate) fn call(
         Ok(exe) => exe,
         Err(error) => return error_result(&format!("Cannot locate agent-desktop: {error}")),
     };
-    let mut command = child_command(&exe, tool, argv, globals);
+    let per_call_headed =
+        tool.per_call_headed && arguments.get("headed") == Some(&Value::Bool(true));
+    let mut command = child_command(&exe, tool, argv, globals, per_call_headed);
     let (stdout, stderr) = match calls.start(id, &mut command) {
         None => return error_result(CANCELLED),
         Some(Err(error)) => return error_result(&format!("Cannot run agent-desktop: {error}")),
@@ -81,8 +83,13 @@ fn tool_result(tool: &Tool, stdout: &[u8], stderr: &[u8], status: &str, succeede
 
 /// Builds the child command that runs `tool`. Server globals precede an ordinary tool. `sandbox exec` gets
 /// none: they describe this host, and the guest command carries its own flags after `--`.
-fn child_command(exe: &Path, tool: &Tool, argv: Vec<String>, globals: &[String]) -> Command {
-    let per_call_headed = argv.iter().any(|arg| arg == "--headed");
+fn child_command(
+    exe: &Path,
+    tool: &Tool,
+    argv: Vec<String>,
+    globals: &[String],
+    per_call_headed: bool,
+) -> Command {
     let globals: Vec<&str> = match tool.path == ["sandbox", "exec"] {
         true => Vec::new(),
         false => globals

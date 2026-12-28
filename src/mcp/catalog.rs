@@ -48,7 +48,7 @@ pub(crate) struct Tool {
     pub name: String,
     pub path: Vec<String>,
     pub output: Output,
-    per_call_headed: bool,
+    pub(super) per_call_headed: bool,
     command: Command,
 }
 
