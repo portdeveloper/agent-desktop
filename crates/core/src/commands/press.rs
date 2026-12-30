@@ -7,7 +7,7 @@ use crate::{
 };
 use serde_json::Value;
 
-const UNTARGETED_PRESS_SUGGESTION: &str = "Name the target with --app <name> or --window-id <id>: the key then goes to the element that holds the keyboard focus inside that application, and the application stays in the background where the platform can deliver it there. Use --headed only if the user explicitly asked for it.";
+const UNTARGETED_PRESS_SUGGESTION: &str = "Name the target with --app <name> or --window-id <id>: the key then goes to the element that holds the keyboard focus inside that application, and the application stays in the background where the platform can deliver it there. Use --allow-focus (or --headed) only if the user explicitly asked for it.";
 
 pub struct PressArgs {
     pub combo: String,

@@ -68,7 +68,8 @@ Each command prints one JSON envelope. A trimmed snapshot:
 - **Dense apps:** map first with `snapshot --skeleton --app Slack -i --compact`, then drill into one region with
   `snapshot --root @s8f3k2p9:e3 -i --compact`.
 - **Headless by default.** Ref actions use the accessibility API without moving the pointer or taking focus. The global
-  `--allow-focus` flag permits focus changes without moving the pointer, and `--headed` allows physical input.
+  `--allow-focus` flag permits focus changes and real keyboard input without moving the pointer, and `--headed` adds
+  pointer movement and clipboard writes.
 - **Post-action waits** observe the ref's original process. Window-owned refs stay pinned to their original window,
   including refs captured from a sheet, alert, popover, focused view, or Linux menu. macOS application menus keep
   their application-owned surface and need no document window. The wait reads the whole pinned window, so overlay

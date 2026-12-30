@@ -13,7 +13,7 @@ pub(crate) struct InteractionArgs {
         long,
         global = true,
         conflicts_with = "headed",
-        help = "Allow actions that take key focus or raise a window without moving the pointer. Default is strict headless semantic delivery."
+        help = "Allow actions that take key focus, raise a window, or send real keyboard input without moving the pointer. Default is strict headless semantic delivery."
     )]
     pub allow_focus: bool,
 }

@@ -254,7 +254,16 @@ fn exact_window_refusal_respects_the_actual_interaction_mode() {
             .unwrap_err();
         assert_eq!(error.disposition, crate::DeliverySemantics::not_delivered());
         let hint = error.suggestion.unwrap();
-        assert_eq!(hint.contains("--headed"), !policy.is_headed(), "{hint}");
+        assert_eq!(
+            hint.contains("--allow-focus"),
+            !policy.allow_focus_steal,
+            "{hint}"
+        );
+        assert_eq!(
+            hint.contains("--headed"),
+            !policy.allow_focus_steal,
+            "{hint}"
+        );
         assert!(adapter.pressed_pid.lock().unwrap().is_none());
     }
 }

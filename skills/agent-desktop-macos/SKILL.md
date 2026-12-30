@@ -49,8 +49,9 @@ symlink resolves to the file macOS records the grant against). Automation may re
 - Headless menu-opening and dialog-opening actions can refuse before delivery. A label ending in an ellipsis predicts a
   dialog; it does not prove one exists. A click on a button inside a popover refuses with `kind: popover_command`: a
   share item starts a service whose window takes the front. Stop on a foreground or headed-only refusal rather than
-  changing mode; when the user allows focus changes without pointer movement, `--allow-focus` permits those
-  accessibility actions and `focus-window` while still refusing cursor movement with `POLICY_DENIED`.
+  changing mode; when the user allows focus changes and real keyboard input without pointer movement, `--allow-focus`
+  permits those accessibility actions, `focus-window`, and keyboard input while still refusing cursor movement and
+  clipboard writes with `POLICY_DENIED`.
   Headless `restore` of a minimized window and headless `minimize` of the focused window refuse with `POLICY_DENIED`;
   the system raises or moves focus.
 - A file-name text field is not a file-system rename interface. Value-write actions refuse it because a changed field

@@ -13,7 +13,7 @@ description: >
 
 ## Critical: headless only by default
 
-Every operation runs headless, which is the default. Add `--allow-focus` only when the user explicitly allows taking focus or raising windows without moving the pointer, and add `--headed` only when the user explicitly asked for a visible, foreground, or physical operation. Some operations refuse headless with `POLICY_DENIED`; stop and tell the user which operation needs `--allow-focus` or `--headed`. Never add `--allow-focus` or `--headed` on your own; never switch to headed mode to recover from a headless failure, even if an error suggestion proposes it.
+Every operation runs headless, which is the default. Add `--allow-focus` only when the user explicitly allows taking focus, raising windows, and real keyboard input without moving the pointer, and add `--headed` only when the user explicitly asked for a visible, foreground, or physical operation (including pointer movement and clipboard writes). Some operations refuse headless with `POLICY_DENIED`; stop and tell the user which operation needs `--allow-focus` or `--headed`. Never add `--allow-focus` or `--headed` on your own; never switch to headed mode to recover from a headless failure, even if an error suggestion proposes it.
 
 `close-app --force` discards unsaved work. Use it only when the user accepts losing unsaved work.
 A recovery suggestion or a fresh-launch requirement does not supply that consent.

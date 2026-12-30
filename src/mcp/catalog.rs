@@ -5,7 +5,7 @@ use serde_json::{Map, Value, json};
 use std::any::TypeId;
 
 use crate::cli::Cli;
-use crate::command_policy::{CommandAccess, admitted_for_policy, command_access, needs_headed};
+use crate::command_policy::{CommandAccess, admitted_for_policy, command_access};
 
 const TOOL_PREFIX: &str = "desktop";
 const CLAP_HELP_SUBCOMMAND: &str = "help";
@@ -49,6 +49,7 @@ pub(crate) struct Tool {
     pub path: Vec<String>,
     pub output: Output,
     pub(super) per_call_headed: bool,
+    requires_headed_arg: bool,
     command: Command,
 }
 
@@ -76,6 +77,7 @@ pub(crate) fn admitted(admission: Admission) -> Vec<Tool> {
         tool.per_call_headed = admission.headed == HeadedMode::PerCall
             && command_access(&tool.path) == CommandAccess::Mutating
             && tool.output != Output::Passthrough;
+        tool.requires_headed_arg = !admitted_for_policy(&tool.path, admission.allow_focus, false);
     }
     found
 }
@@ -103,6 +105,7 @@ fn collect(command: &Command, mut path: Vec<String>, found: &mut Vec<Tool>) {
         name,
         output: output_for(&path),
         per_call_headed: false,
+        requires_headed_arg: false,
         path,
         command: command.clone(),
     });
@@ -146,7 +149,7 @@ impl Tool {
     }
 
     fn headed_property(&self) -> Value {
-        let description = match needs_headed(&self.path) {
+        let description = match self.requires_headed_arg {
             true => "Must be true: this command is refused without headed policy",
             false => "Prefer physical delivery and allow focus and pointer changes for this call",
         };
